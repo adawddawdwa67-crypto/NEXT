@@ -1,0 +1,43 @@
+name: build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.5.1
+      - name: Arrange sources
+        run: |
+          mkdir -p src/main/java/nextech/gui/mixin src/main/resources src/test/java/nextech/gui
+          for f in AttackGate GuiEntrypoint GuiState MissPolicy NextechBridge SettingsStore SliderMath TriggerScreen TriggerSettings; do
+            if [ -f "$f.java" ]; then mv "$f.java" src/main/java/nextech/gui/; fi
+          done
+          if [ -f NextechAttackMixin.java ]; then mv NextechAttackMixin.java src/main/java/nextech/gui/mixin/; fi
+          for f in MissPolicyTest SliderMathTest; do
+            if [ -f "$f.java" ]; then mv "$f.java" src/test/java/nextech/gui/; fi
+          done
+          for f in fabric.mod.json nextechgui.mixins.json; do
+            if [ -f "$f" ]; then mv "$f" src/main/resources/; fi
+          done
+          for f in src/main/java/nextech/gui/GuiEntrypoint.java src/main/java/nextech/gui/TriggerScreen.java src/main/java/nextech/gui/mixin/NextechAttackMixin.java src/main/resources/fabric.mod.json src/main/resources/nextechgui.mixins.json; do
+            test -f "$f" || { echo "MISSING: $f"; exit 1; }
+          done
+      - name: Build and test
+        run: gradle test build --no-daemon
+      - name: Verify jar is not empty
+        run: unzip -l build/libs/nextechgui-1.0.0.jar | grep -q 'nextech/gui/GuiEntrypoint.class'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nextechgui-jar
+          path: build/libs/nextechgui-*.jar
+          if-no-files-found: error
