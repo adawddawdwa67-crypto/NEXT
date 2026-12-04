@@ -1,0 +1,43 @@
+plugins {
+    id 'fabric-loom' version '1.17.20' // Fabric-Loom-Version from nextechdlc-1_0.jar MANIFEST.MF
+}
+
+version = project.mod_version
+group = 'nextech'
+base { archivesName = 'nextechgui' }
+
+def requireProp = { String key ->
+    def v = project.findProperty(key)
+    if (v == null || v.toString().isBlank()) {
+        throw new GradleException("gradle.properties: '${key}' is UNSET. Fill it before building.")
+    }
+    v.toString()
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${requireProp('minecraft_version')}"
+    mappings "net.fabricmc:yarn:${requireProp('yarn_mappings')}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${requireProp('loader_version')}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${requireProp('fabric_api_version')}"
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+test { useJUnitPlatform() }

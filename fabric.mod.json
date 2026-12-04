@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "nextechgui",
+	"version": "${version}",
+	"name": "NexTech GUI",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["nextech.gui.GuiEntrypoint"]
+	},
+	"mixins": ["nextechgui.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.21.11",
+		"fabric-api": "*",
+		"nextechdlc": "1.0"
+	}
+}

@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "nextech.gui.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["NextechAttackMixin"],
+	"injectors": { "defaultRequire": 1 }
+}
